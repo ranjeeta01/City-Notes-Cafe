@@ -1,12 +1,12 @@
 backend:
   image: ghcr.io/ranjeeta01/city-notes-backend
-  tag: 427ccd896c1968ca4824aa2069c418301af2d99d
+  tag: 1d36b2fbdefd7a83df0d2f05d65990bf3f6ce9af
   replicas: 1
   port: 8000
   databaseUrl: "sqlite:///./city_notes.db"
 
 frontend:
   image: ghcr.io/ranjeeta01/city-notes-frontend
-  tag: 427ccd896c1968ca4824aa2069c418301af2d99d
+  tag: 1d36b2fbdefd7a83df0d2f05d65990bf3f6ce9af
   replicas: 1
   port: 80
