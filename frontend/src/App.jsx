@@ -38,8 +38,12 @@ export default function App() {
   }
 
   useEffect(() => {
-    fetchNotes();
-  }, []);
+    if (token) {
+      fetchNotes();
+    } else {
+      setNotes([]);
+    }
+  }, [token]);
 
   async function handleAuth(e) {
     e.preventDefault();
@@ -96,24 +100,82 @@ export default function App() {
     fetchNotes(searchCity);
   }
 
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", height: "100vh" }}>
-      <aside style={{ padding: "16px", borderRight: "1px solid #e5e7eb", overflowY: "auto" }}>
-        <h2 style={{ marginTop: 0 }}>City Notes Cafe</h2>
+  if (!token) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "linear-gradient(135deg, #fdf6ec 0%, #f5e1c8 50%, #e6ccb2 100%)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "24px",
+          color: "#3e2723",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "880px",
+            width: "100%",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "32px",
+            alignItems: "center",
+            background: "#fffaf3",
+            borderRadius: "20px",
+            padding: "40px",
+            boxShadow: "0 20px 50px rgba(62, 39, 35, 0.12)",
+            border: "2px dashed #d7ccc8",
+          }}
+        >
+          <div>
+            <div style={{ fontSize: "40px", marginBottom: "8px" }}>☕📍🗺️</div>
+            <h1 style={{ margin: "0 0 12px", fontSize: "34px", lineHeight: 1.15 }}>
+              City Notes Fan Cafe
+            </h1>
+            <p style={{ fontSize: "16px", lineHeight: 1.6, color: "#5d4037", margin: "0 0 20px" }}>
+              Pull up a virtual chair, grab an espresso, and leave 300-character postcards
+              on the world map for fellow travelers.
+            </p>
+            <div style={{ display: "grid", gap: "10px", fontSize: "14px", color: "#6d4c41" }}>
+              <div>🥐 <strong>Pin your favorite spots</strong> anywhere on the map</div>
+              <div>🔎 <strong>Search any city</strong> to read locals&apos; &amp; fans&apos; notes</div>
+              <div>✍️ <strong>Short &amp; sweet</strong> — 300 characters max per note</div>
+            </div>
+          </div>
 
-        {!token ? (
-          <form onSubmit={handleAuth} style={{ display: "grid", gap: "8px", marginBottom: "16px", padding: "12px", background: "#f9fafb", borderRadius: "6px" }}>
+          <form
+            onSubmit={handleAuth}
+            style={{
+              display: "grid",
+              gap: "12px",
+              padding: "24px",
+              background: "#fdf6ec",
+              borderRadius: "14px",
+              border: "1px solid #e0cfc1",
+            }}
+          >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong>{authMode === "login" ? "Sign In" : "Create Account"}</strong>
+              <h3 style={{ margin: 0 }}>
+                {authMode === "login" ? "Step Inside (Sign In)" : "Join the Cafe"}
+              </h3>
               <button
                 type="button"
                 onClick={() => {
                   setAuthMode(authMode === "login" ? "register" : "login");
                   setAuthError("");
                 }}
-                style={{ background: "none", border: "none", color: "#2563eb", cursor: "pointer", padding: 0 }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#8d4e2a",
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                  padding: 0,
+                  fontSize: "13px",
+                }}
               >
-                {authMode === "login" ? "Need an account?" : "Have an account?"}
+                {authMode === "login" ? "New here? Create account" : "Already a regular? Sign in"}
               </button>
             </div>
             <input
@@ -122,7 +184,7 @@ export default function App() {
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value)}
               placeholder="Username"
-              style={{ padding: "8px" }}
+              style={{ padding: "10px 12px", borderRadius: "8px", border: "1px solid #d7ccc8" }}
             />
             <input
               required
@@ -131,19 +193,53 @@ export default function App() {
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
               placeholder="Password"
-              style={{ padding: "8px" }}
+              style={{ padding: "10px 12px", borderRadius: "8px", border: "1px solid #d7ccc8" }}
             />
-            {authError && <div style={{ color: "#dc2626", fontSize: "13px" }}>{authError}</div>}
-            <button type="submit" style={{ padding: "8px" }}>
-              {authMode === "login" ? "Login" : "Register"}
+            {authError && <div style={{ color: "#c62828", fontSize: "13px" }}>{authError}</div>}
+            <button
+              type="submit"
+              style={{
+                padding: "12px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#6f4e37",
+                color: "#fff",
+                fontWeight: 600,
+                cursor: "pointer",
+                fontSize: "15px",
+              }}
+            >
+              {authMode === "login" ? "Enter the Cafe ☕" : "Create Account & Enter ☕"}
             </button>
           </form>
-        ) : (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", padding: "8px 12px", background: "#f0fdf4", borderRadius: "6px" }}>
-            <span>Signed in as <strong>{user}</strong></span>
-            <button onClick={handleLogout} style={{ padding: "4px 8px" }}>Logout</button>
-          </div>
-        )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", height: "100vh" }}>
+      <aside style={{ padding: "16px", borderRight: "1px solid #e5e7eb", overflowY: "auto", background: "#fffaf3" }}>
+        <h2 style={{ marginTop: 0, color: "#3e2723" }}>☕ City Notes Cafe</h2>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "16px",
+            padding: "8px 12px",
+            background: "#f0fdf4",
+            borderRadius: "6px",
+          }}
+        >
+          <span>
+            Signed in as <strong>{user}</strong>
+          </span>
+          <button onClick={handleLogout} style={{ padding: "4px 8px", cursor: "pointer" }}>
+            Logout
+          </button>
+        </div>
 
         <form
           onSubmit={(e) => {
@@ -161,36 +257,30 @@ export default function App() {
           <button type="submit">Search</button>
         </form>
 
-        {token ? (
-          <form onSubmit={handleSubmit} style={{ display: "grid", gap: "8px", marginBottom: "20px" }}>
-            <h4 style={{ margin: "4px 0" }}>Add a Note (click map to set pin)</h4>
-            <input
-              required
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder="City name"
-              style={{ padding: "8px" }}
-            />
-            <textarea
-              required
-              maxLength={300}
-              rows={3}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Share a note (max 300 chars)"
-              style={{ padding: "8px" }}
-            />
-            <small style={{ color: "#6b7280" }}>
-              {content.length}/300 chars | Pin: {coords.lat.toFixed(3)}, {coords.lng.toFixed(3)}
-            </small>
-            {noteError && <div style={{ color: "#dc2626", fontSize: "13px" }}>{noteError}</div>}
-            <button type="submit" style={{ padding: "8px" }}>Post Note</button>
-          </form>
-        ) : (
-          <p style={{ color: "#6b7280", fontSize: "14px", marginBottom: "20px" }}>
-            Sign in above to add a note on the map.
-          </p>
-        )}
+        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "8px", marginBottom: "20px" }}>
+          <h4 style={{ margin: "4px 0" }}>Add a Note (click map to set pin)</h4>
+          <input
+            required
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            placeholder="City name"
+            style={{ padding: "8px" }}
+          />
+          <textarea
+            required
+            maxLength={300}
+            rows={3}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Share a note (max 300 chars)"
+            style={{ padding: "8px" }}
+          />
+          <small style={{ color: "#6b7280" }}>
+            {content.length}/300 chars | Pin: {coords.lat.toFixed(3)}, {coords.lng.toFixed(3)}
+          </small>
+          {noteError && <div style={{ color: "#dc2626", fontSize: "13px" }}>{noteError}</div>}
+          <button type="submit" style={{ padding: "8px" }}>Post Note</button>
+        </form>
 
         <div>
           <h4>Notes ({notes.length})</h4>
