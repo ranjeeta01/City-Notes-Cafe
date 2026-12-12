@@ -17,6 +17,7 @@ export default function App() {
   const [searchCity, setSearchCity] = useState("");
   const [token, setToken] = useState(() => localStorage.getItem("token") || "");
   const [user, setUser] = useState(() => localStorage.getItem("username") || "");
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [usernameInput, setUsernameInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -38,12 +39,8 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (token) {
-      fetchNotes();
-    } else {
-      setNotes([]);
-    }
-  }, [token]);
+    fetchNotes();
+  }, []);
 
   async function handleAuth(e) {
     e.preventDefault();
@@ -65,6 +62,7 @@ export default function App() {
     setUser(data.username);
     setUsernameInput("");
     setPasswordInput("");
+    setShowAuthModal(false);
   }
 
   function handleLogout() {
@@ -100,59 +98,264 @@ export default function App() {
     fetchNotes(searchCity);
   }
 
-  if (!token) {
-    return (
-      <div
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", color: "#3e2723", background: "#fffaf3" }}>
+      {/* Top Navbar */}
+      <header
         style={{
-          minHeight: "100vh",
-          background: "linear-gradient(135deg, #fdf6ec 0%, #f5e1c8 50%, #e6ccb2 100%)",
           display: "flex",
+          justifyContent: "space-between",
           alignItems: "center",
-          justifyContent: "center",
-          padding: "24px",
-          color: "#3e2723",
+          padding: "12px 20px",
+          background: "#fdf6ec",
+          borderBottom: "2px dashed #d7ccc8",
         }}
       >
-        <div
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <span style={{ fontSize: "22px" }}>☕📍</span>
+          <h2 style={{ margin: 0, fontSize: "20px", color: "#3e2723" }}>City Notes Fan Cafe</h2>
+        </div>
+
+        <div>
+          {!token ? (
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button
+                onClick={() => {
+                  setAuthMode("login");
+                  setAuthError("");
+                  setShowAuthModal(true);
+                }}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "1px solid #6f4e37",
+                  background: "transparent",
+                  color: "#6f4e37",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => {
+                  setAuthMode("register");
+                  setAuthError("");
+                  setShowAuthModal(true);
+                }}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#6f4e37",
+                  color: "#fff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Sign Up
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <span style={{ fontSize: "14px" }}>
+                Signed in as <strong>{user}</strong>
+              </span>
+              <button
+                onClick={handleLogout}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #d7ccc8",
+                  background: "#fffaf3",
+                  color: "#3e2723",
+                  cursor: "pointer",
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", flex: 1, minHeight: 0 }}>
+        <aside
           style={{
-            maxWidth: "880px",
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "32px",
-            alignItems: "center",
+            padding: "16px",
+            borderRight: "1px solid #e0cfc1",
+            overflowY: "auto",
             background: "#fffaf3",
-            borderRadius: "20px",
-            padding: "40px",
-            boxShadow: "0 20px 50px rgba(62, 39, 35, 0.12)",
-            border: "2px dashed #d7ccc8",
           }}
         >
-          <div>
-            <div style={{ fontSize: "40px", marginBottom: "8px" }}>☕📍🗺️</div>
-            <h1 style={{ margin: "0 0 12px", fontSize: "34px", lineHeight: 1.15 }}>
-              City Notes Fan Cafe
-            </h1>
-            <p style={{ fontSize: "16px", lineHeight: 1.6, color: "#5d4037", margin: "0 0 20px" }}>
-              Pull up a virtual chair, grab an espresso, and leave 300-character postcards
-              on the world map for fellow travelers.
-            </p>
-            <div style={{ display: "grid", gap: "10px", fontSize: "14px", color: "#6d4c41" }}>
-              <div>🥐 <strong>Pin your favorite spots</strong> anywhere on the map</div>
-              <div>🔎 <strong>Search any city</strong> to read locals&apos; &amp; fans&apos; notes</div>
-              <div>✍️ <strong>Short &amp; sweet</strong> — 300 characters max per note</div>
-            </div>
-          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchNotes(searchCity);
+            }}
+            style={{ display: "flex", gap: "8px", marginBottom: "16px" }}
+          >
+            <input
+              value={searchCity}
+              onChange={(e) => setSearchCity(e.target.value)}
+              placeholder="Search city..."
+              style={{ flex: 1, padding: "8px 10px", borderRadius: "8px", border: "1px solid #d7ccc8" }}
+            />
+            <button
+              type="submit"
+              style={{
+                padding: "8px 12px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#6f4e37",
+                color: "#fff",
+                cursor: "pointer",
+              }}
+            >
+              Search
+            </button>
+          </form>
 
+          {token ? (
+            <form
+              onSubmit={handleSubmit}
+              style={{
+                display: "grid",
+                gap: "8px",
+                marginBottom: "20px",
+                padding: "12px",
+                background: "#fdf6ec",
+                borderRadius: "10px",
+                border: "1px solid #e0cfc1",
+              }}
+            >
+              <h4 style={{ margin: "0 0 4px" }}>Add a Note (click map to set pin)</h4>
+              <input
+                required
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="City name"
+                style={{ padding: "8px", borderRadius: "6px", border: "1px solid #d7ccc8" }}
+              />
+              <textarea
+                required
+                maxLength={300}
+                rows={3}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Share a note (max 300 chars)"
+                style={{ padding: "8px", borderRadius: "6px", border: "1px solid #d7ccc8" }}
+              />
+              <small style={{ color: "#6d4c41" }}>
+                {content.length}/300 chars | Pin: {coords.lat.toFixed(3)}, {coords.lng.toFixed(3)}
+              </small>
+              {noteError && <div style={{ color: "#c62828", fontSize: "13px" }}>{noteError}</div>}
+              <button
+                type="submit"
+                style={{
+                  padding: "10px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#6f4e37",
+                  color: "#fff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Post Note ☕
+              </button>
+            </form>
+          ) : (
+            <div
+              style={{
+                padding: "12px",
+                marginBottom: "20px",
+                background: "#fdf6ec",
+                borderRadius: "10px",
+                border: "1px dashed #d7ccc8",
+                fontSize: "14px",
+                color: "#5d4037",
+              }}
+            >
+              Want to pin a note on the map?{" "}
+              <button
+                onClick={() => {
+                  setAuthMode("login");
+                  setAuthError("");
+                  setShowAuthModal(true);
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#8d4e2a",
+                  textDecoration: "underline",
+                  cursor: "pointer",
+                  padding: 0,
+                  fontWeight: 600,
+                }}
+              >
+                Sign in
+              </button>{" "}
+              to share your story.
+            </div>
+          )}
+
+          <div>
+            <h4 style={{ margin: "0 0 8px" }}>Notes ({notes.length})</h4>
+            {notes.map((n) => (
+              <div key={n.id} style={{ padding: "10px 0", borderBottom: "1px solid #efe4d8" }}>
+                <strong>{n.city}</strong>{" "}
+                <span style={{ color: "#8d6e63", fontSize: "13px" }}>by {n.author}</span>
+                <p style={{ margin: "4px 0 0", fontSize: "14px", lineHeight: 1.4 }}>{n.content}</p>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        <MapContainer center={[coords.lat, coords.lng]} zoom={3} style={{ height: "100%", width: "100%" }}>
+          <TileLayer
+            attribution="&copy; OpenStreetMap contributors &copy; CARTO"
+            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          />
+          <LocationPicker onPick={setCoords} />
+          {notes.map((n) => (
+            <Marker key={n.id} position={[n.lat, n.lng]}>
+              <Popup>
+                <strong>{n.city}</strong> ({n.author})
+                <br />
+                {n.content}
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
+
+      {/* Sign In / Sign Up Modal */}
+      {showAuthModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(62, 39, 35, 0.45)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
           <form
             onSubmit={handleAuth}
             style={{
+              width: "100%",
+              maxWidth: "360px",
               display: "grid",
               gap: "12px",
               padding: "24px",
-              background: "#fdf6ec",
-              borderRadius: "14px",
-              border: "1px solid #e0cfc1",
+              background: "#fffaf3",
+              borderRadius: "16px",
+              border: "2px dashed #d7ccc8",
+              boxShadow: "0 20px 50px rgba(62, 39, 35, 0.25)",
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -161,23 +364,13 @@ export default function App() {
               </h3>
               <button
                 type="button"
-                onClick={() => {
-                  setAuthMode(authMode === "login" ? "register" : "login");
-                  setAuthError("");
-                }}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#8d4e2a",
-                  cursor: "pointer",
-                  textDecoration: "underline",
-                  padding: 0,
-                  fontSize: "13px",
-                }}
+                onClick={() => setShowAuthModal(false)}
+                style={{ background: "none", border: "none", fontSize: "18px", cursor: "pointer" }}
               >
-                {authMode === "login" ? "New here? Create account" : "Already a regular? Sign in"}
+                ✕
               </button>
             </div>
+
             <input
               required
               minLength={2}
@@ -211,104 +404,26 @@ export default function App() {
             >
               {authMode === "login" ? "Enter the Cafe ☕" : "Create Account & Enter ☕"}
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode(authMode === "login" ? "register" : "login");
+                setAuthError("");
+              }}
+              style={{
+                background: "none",
+                border: "none",
+                color: "#8d4e2a",
+                cursor: "pointer",
+                textDecoration: "underline",
+                fontSize: "13px",
+              }}
+            >
+              {authMode === "login" ? "New here? Create an account" : "Already a regular? Sign in"}
+            </button>
           </form>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", height: "100vh" }}>
-      <aside style={{ padding: "16px", borderRight: "1px solid #e5e7eb", overflowY: "auto", background: "#fffaf3" }}>
-        <h2 style={{ marginTop: 0, color: "#3e2723" }}>☕ City Notes Cafe</h2>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "16px",
-            padding: "8px 12px",
-            background: "#f0fdf4",
-            borderRadius: "6px",
-          }}
-        >
-          <span>
-            Signed in as <strong>{user}</strong>
-          </span>
-          <button onClick={handleLogout} style={{ padding: "4px 8px", cursor: "pointer" }}>
-            Logout
-          </button>
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            fetchNotes(searchCity);
-          }}
-          style={{ display: "flex", gap: "8px", marginBottom: "16px" }}
-        >
-          <input
-            value={searchCity}
-            onChange={(e) => setSearchCity(e.target.value)}
-            placeholder="Search city..."
-            style={{ flex: 1, padding: "8px" }}
-          />
-          <button type="submit">Search</button>
-        </form>
-
-        <form onSubmit={handleSubmit} style={{ display: "grid", gap: "8px", marginBottom: "20px" }}>
-          <h4 style={{ margin: "4px 0" }}>Add a Note (click map to set pin)</h4>
-          <input
-            required
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="City name"
-            style={{ padding: "8px" }}
-          />
-          <textarea
-            required
-            maxLength={300}
-            rows={3}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Share a note (max 300 chars)"
-            style={{ padding: "8px" }}
-          />
-          <small style={{ color: "#6b7280" }}>
-            {content.length}/300 chars | Pin: {coords.lat.toFixed(3)}, {coords.lng.toFixed(3)}
-          </small>
-          {noteError && <div style={{ color: "#dc2626", fontSize: "13px" }}>{noteError}</div>}
-          <button type="submit" style={{ padding: "8px" }}>Post Note</button>
-        </form>
-
-        <div>
-          <h4>Notes ({notes.length})</h4>
-          {notes.map((n) => (
-            <div key={n.id} style={{ padding: "8px 0", borderBottom: "1px solid #f3f4f6" }}>
-              <strong>{n.city}</strong> <span style={{ color: "#6b7280" }}>by {n.author}</span>
-              <p style={{ margin: "4px 0 0" }}>{n.content}</p>
-            </div>
-          ))}
-        </div>
-      </aside>
-
-      <MapContainer center={[coords.lat, coords.lng]} zoom={3} style={{ height: "100%", width: "100%" }}>
-        <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <LocationPicker onPick={setCoords} />
-        {notes.map((n) => (
-          <Marker key={n.id} position={[n.lat, n.lng]}>
-            <Popup>
-              <strong>{n.city}</strong> ({n.author})
-              <br />
-              {n.content}
-            </Popup>
-          </Marker>
-        ))}
-      </MapContainer>
+      )}
     </div>
   );
 }
